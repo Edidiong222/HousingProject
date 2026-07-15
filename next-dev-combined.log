@@ -1,0 +1,19 @@
+
+> dev
+> next dev --webpack -p 3000
+
+▲ Next.js 16.2.10 (webpack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.200.13:3000
+✓ Ready in 2.2s
+⚠ Attempted to load @next/swc-win32-x64-msvc, but an error occurred: \\?\C:\Users\eddyr\Desktop\HousingProject\node_modules\@next\swc-win32-x64-msvc\next-swc.win32-x64-msvc.node is not a valid Win32 application.
+\\?\C:\Users\eddyr\Desktop\HousingProject\node_modules\@next\swc-win32-x64-msvc\next-swc.win32-x64-msvc.node
+  Skipping creating a lockfile at C:\Users\eddyr\Desktop\HousingProject\.next\dev\lock because we're using WASM bindings
+
+ GET / 200 in 4.6s (next.js: 3.7s, application-code: 882ms)
+○ Compiling /listings ...
+ GET /listings 200 in 6.6s (next.js: 6.1s, application-code: 495ms)
+ GET /listings/atelier-loft 200 in 4.8s (next.js: 4.4s, application-code: 344ms)
+ GET /login 200 in 1368ms (next.js: 1138ms, application-code: 230ms)
+ GET /signup 200 in 1648ms (next.js: 1314ms, application-code: 334ms)
+ GET /dashboard 200 in 3.1s (next.js: 2.9s, application-code: 227ms)
