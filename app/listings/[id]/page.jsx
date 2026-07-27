@@ -1,25 +1,36 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, useParams } from "next/navigation";
-import { Bath, BedDouble, CalendarDays, CheckCircle2, MapPin, MessageSquare, ShieldCheck, Sparkles, Star, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { notFound } from "next/navigation";
+import { Bath, BedDouble, CalendarDays, CheckCircle2, MapPin, MessageSquare, ShieldCheck, Sparkles, Star } from "lucide-react";
 import CustomButton from "@/components/CustomButton";
 import InputField from "@/components/InputField";
 import PropertyCard from "@/components/PropertyCard";
-import { listings } from "@/lib/data";
+import { createInquiry } from "@/app/actions";
+import { getProperties, getPropertyById } from "@/lib/properties";
 
-export default function PropertyDetailsPage() {
-  const { id } = useParams();
-  const property = useMemo(() => listings.find((item) => item.id === id), [id]);
-  const [sent, setSent] = useState(false);
+export const dynamic = "force-dynamic";
 
-  if (!property) {
-    notFound();
+export default async function PropertyDetailsPage({ params, searchParams }) {
+  const { id } = await params;
+  const query = await searchParams;
+  const { data: property, error } = await getPropertyById(id);
+
+  if (!property && !error) notFound();
+
+  const { data: allProperties } = await getProperties();
+  const related = allProperties.filter((item) => item.id !== property?.id).slice(0, 3);
+
+  if (error) {
+    return (
+      <section className="container-shell py-10">
+        <div className="rounded-[1.75rem] border border-ink/10 bg-porcelain p-10 text-center">
+          <h1 className="text-2xl font-semibold">Unable to load this listing</h1>
+          <p className="mt-2 text-stone">{error}</p>
+          <Link href="/listings" className="mt-5 inline-flex font-semibold text-bronzeDark">Back to listings</Link>
+        </div>
+      </section>
+    );
   }
-
-  const related = listings.filter((item) => item.id !== property.id).slice(0, 3);
 
   return (
     <section className="container-shell py-8">
@@ -38,7 +49,7 @@ export default function PropertyDetailsPage() {
       </div>
 
       <div className="grid gap-3 overflow-hidden rounded-[2rem] lg:grid-cols-4 lg:grid-rows-2">
-        {property.gallery.map((image, index) => (
+        {property.gallery.slice(0, 4).map((image, index) => (
           <div key={image} className={`relative min-h-64 overflow-hidden ${index === 0 ? "lg:col-span-2 lg:row-span-2" : ""}`}>
             <Image src={image} alt={`${property.title} view ${index + 1}`} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" priority={index === 0} />
           </div>
@@ -51,7 +62,7 @@ export default function PropertyDetailsPage() {
             {[
               [BedDouble, property.bedrooms === 0 ? "Studio" : `${property.bedrooms} bedrooms`],
               [Bath, `${property.baths} baths`],
-              [Sparkles, `${property.sqft.toLocaleString()} sq ft`],
+              [Sparkles, property.type],
               [ShieldCheck, property.landlordRole]
             ].map(([Icon, text]) => (
               <span key={text} className="inline-flex items-center gap-2 rounded-full bg-porcelain px-4 py-2 text-sm shadow-soft">
@@ -93,15 +104,6 @@ export default function PropertyDetailsPage() {
               <CustomButton variant="secondary" className="gap-2"><MessageSquare size={17} /> Contact</CustomButton>
             </div>
           </div>
-
-          <div className="py-8">
-            <h2 className="text-2xl font-semibold">Neighborhood position</h2>
-            <div className="mt-5 grid min-h-80 place-items-center rounded-[2rem] border border-ink/10 bg-[linear-gradient(135deg,#e8dccb_25%,#fbf6ee_25%,#fbf6ee_50%,#e8dccb_50%,#e8dccb_75%,#fbf6ee_75%)] bg-[length:42px_42px]">
-              <div className="rounded-full bg-ink px-5 py-3 text-sm font-semibold text-porcelain shadow-luxe">
-                Map preview · {property.location}
-              </div>
-            </div>
-          </div>
         </div>
 
         <aside className="h-fit rounded-[2rem] border border-ink/10 bg-porcelain p-6 shadow-luxe lg:sticky lg:top-28">
@@ -109,16 +111,21 @@ export default function PropertyDetailsPage() {
             <p className="text-3xl font-semibold">${property.price.toLocaleString()}<span className="text-base font-normal text-stone"> /mo</span></p>
             <p className="text-sm text-stone">{property.type}</p>
           </div>
-          <form
-            className="mt-6 grid gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSent(true);
-            }}
-          >
-            <InputField label="Move-in window" type="text" placeholder="August 2026" />
-            <InputField label="Household size" type="number" min="1" placeholder="2" />
-            <InputField label="Message" as="textarea" rows="4" placeholder="Share your timeline, income readiness, pets, and tour availability." />
+          {query?.inquiry === "sent" && (
+            <div className="mt-5 rounded-2xl bg-mist p-4 text-sm text-stone">
+              <strong className="text-ink">Inquiry sent.</strong> You can track the status from your dashboard.
+            </div>
+          )}
+          {query?.inquiry === "error" && (
+            <div className="mt-5 rounded-2xl bg-mist p-4 text-sm text-stone">
+              We could not save the inquiry. Check the Supabase schema and try again.
+            </div>
+          )}
+          <form action={createInquiry} className="mt-6 grid gap-4">
+            <input type="hidden" name="propertyId" value={property.id} />
+            <InputField label="Move-in window" name="moveIn" type="text" placeholder="August 2026" />
+            <InputField label="Household size" name="householdSize" type="number" min="1" placeholder="2" />
+            <InputField label="Message" name="message" as="textarea" rows="4" placeholder="Share your timeline, income readiness, pets, and tour availability." required />
             <CustomButton type="submit" className="w-full gap-2"><CalendarDays size={18} /> Request inquiry</CustomButton>
           </form>
           <div className="mt-5 space-y-3 text-sm text-stone">
@@ -135,22 +142,6 @@ export default function PropertyDetailsPage() {
           {related.map((item) => <PropertyCard key={item.id} property={item} compact />)}
         </div>
       </div>
-
-      {sent && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/55 p-4">
-          <div className="max-w-md rounded-[2rem] bg-porcelain p-7 shadow-luxe">
-            <button onClick={() => setSent(false)} className="float-right rounded-full p-2 hover:bg-mist" aria-label="Close">
-              <X size={18} />
-            </button>
-            <CheckCircle2 className="text-bronzeDark" size={44} />
-            <h2 className="mt-5 text-2xl font-semibold">Inquiry sent</h2>
-            <p className="mt-3 text-stone">
-              Your request was sent to {property.landlord}. This demo keeps the submission local and shows the expected success flow.
-            </p>
-            <CustomButton onClick={() => setSent(false)} className="mt-6 w-full">Continue</CustomButton>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

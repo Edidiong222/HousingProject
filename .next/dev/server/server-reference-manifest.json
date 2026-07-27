@@ -1,5 +1,62 @@
 {
-  "node": {},
+  "node": {
+    "003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3": {
+      "workers": {
+        "app/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        },
+        "app/listings/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        }
+      },
+      "filename": "../C:\\Users\\eddyr\\Desktop\\HousingProject\\node_modules\\@clerk\\nextjs\\dist\\esm\\app-router\\keyless-actions.js",
+      "exportedName": "createOrReadKeylessAction"
+    },
+    "009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107": {
+      "workers": {
+        "app/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        },
+        "app/listings/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        }
+      },
+      "filename": "../C:\\Users\\eddyr\\Desktop\\HousingProject\\node_modules\\@clerk\\nextjs\\dist\\esm\\app-router\\keyless-actions.js",
+      "exportedName": "deleteKeylessAction"
+    },
+    "40cde2d0e6ad30c352883c7d079a3d603658d895e0": {
+      "workers": {
+        "app/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        },
+        "app/listings/page": {
+          "moduleId": "(rsc)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%2C%5B%7B%22id%22%3A%22003ca6ab8d5fc8ecd708ae012d8dd29a3f5247d3e3%22%2C%22exportedName%22%3A%22createOrReadKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%22009b40ac8bcb631e1ec3a1097b2072b2ebd1d44107%22%2C%22exportedName%22%3A%22deleteKeylessAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%2C%7B%22id%22%3A%2240cde2d0e6ad30c352883c7d079a3d603658d895e0%22%2C%22exportedName%22%3A%22syncKeylessConfigAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Ckeyless-actions.js%22%7D%5D%5D%5D&__client_imported__=!",
+          "async": false
+        }
+      },
+      "filename": "../C:\\Users\\eddyr\\Desktop\\HousingProject\\node_modules\\@clerk\\nextjs\\dist\\esm\\app-router\\keyless-actions.js",
+      "exportedName": "syncKeylessConfigAction"
+    },
+    "00f080a74371488af8293c80409e4905b9772c5d8e": {
+      "workers": {
+        "app/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Cserver-actions.js%22%2C%5B%7B%22id%22%3A%2200f080a74371488af8293c80409e4905b9772c5d8e%22%2C%22exportedName%22%3A%22invalidateCacheAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Cserver-actions.js%22%7D%5D%5D%5D&__client_imported__=true!",
+          "async": false
+        },
+        "app/listings/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22C%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Cserver-actions.js%22%2C%5B%7B%22id%22%3A%2200f080a74371488af8293c80409e4905b9772c5d8e%22%2C%22exportedName%22%3A%22invalidateCacheAction%22%2C%22filename%22%3A%22..%2FC%3A%5C%5CUsers%5C%5Ceddyr%5C%5CDesktop%5C%5CHousingProject%5C%5Cnode_modules%5C%5C%40clerk%5C%5Cnextjs%5C%5Cdist%5C%5Cesm%5C%5Capp-router%5C%5Cserver-actions.js%22%7D%5D%5D%5D&__client_imported__=true!",
+          "async": false
+        }
+      },
+      "filename": "../C:\\Users\\eddyr\\Desktop\\HousingProject\\node_modules\\@clerk\\nextjs\\dist\\esm\\app-router\\server-actions.js",
+      "exportedName": "invalidateCacheAction"
+    }
+  },
   "edge": {},
   "encryptionKey": "YYjAG/iy/nVtYf1m5Ke3n0wYVYH2A8GPFYhiQg+l9mY="
 }

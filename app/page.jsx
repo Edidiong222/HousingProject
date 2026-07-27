@@ -1,18 +1,17 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, Building2, Home, KeyRound, MessageSquare, Search, ShieldCheck } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowRight, BadgeCheck, Building2, MessageSquare, Search, ShieldCheck } from "lucide-react";
 import CustomButton from "@/components/CustomButton";
 import FilterBar from "@/components/FilterBar";
 import PropertyCard from "@/components/PropertyCard";
-import { listings, testimonials } from "@/lib/data";
+import { getProperties } from "@/lib/properties";
+import { testimonials } from "@/lib/data";
 
-export default function HomePage() {
-  const [filters, setFilters] = useState({ location: "", maxPrice: 7000, type: "Any" });
+export const dynamic = "force-dynamic";
 
-  const featured = useMemo(() => listings.slice(0, 3), []);
+export default async function HomePage() {
+  const { data: properties, error } = await getProperties();
+  const featured = properties.slice(0, 3);
 
   return (
     <>
@@ -39,16 +38,18 @@ export default function HomePage() {
               Hearthlane helps tenants and landlords evaluate fit before the tour, combining premium listings with communication style, lease preferences, and trust signals.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <CustomButton className="gap-2" as="button">
-                Explore listings <ArrowRight size={18} />
-              </CustomButton>
+              <Link href="/listings">
+                <CustomButton className="gap-2">
+                  Explore listings <ArrowRight size={18} />
+                </CustomButton>
+              </Link>
               <Link href="/signup" className="focus-ring inline-flex h-12 items-center justify-center rounded-full border border-porcelain/25 px-6 text-sm font-semibold hover:bg-porcelain/10">
                 Create matching profile
               </Link>
             </div>
           </div>
           <div className="absolute bottom-8 left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8">
-            <FilterBar filters={filters} setFilters={setFilters} onSearch={() => {}} />
+            <FilterBar />
           </div>
         </div>
       </section>
@@ -63,6 +64,8 @@ export default function HomePage() {
             View all listings <ArrowRight size={16} />
           </Link>
         </div>
+        {error && <Notice title="Listings unavailable" copy={error} />}
+        {!error && featured.length === 0 && <Notice title="No listings yet" copy="Landlord listings will appear here once they are published." />}
         <div className="mt-8 grid gap-6 md:grid-cols-3">
           {featured.map((property) => (
             <PropertyCard key={property.id} property={property} />
@@ -112,9 +115,9 @@ export default function HomePage() {
           <div className="grid gap-6 lg:col-span-2">
             {testimonials.map((item) => (
               <blockquote key={item.name} className="rounded-[2rem] border border-ink/10 bg-porcelain p-7 shadow-soft">
-                <p className="text-lg leading-8">“{item.quote}”</p>
+                <p className="text-lg leading-8">"{item.quote}"</p>
                 <footer className="mt-5 text-sm text-stone">
-                  <span className="font-semibold text-ink">{item.name}</span> · {item.role}
+                  <span className="font-semibold text-ink">{item.name}</span> - {item.role}
                 </footer>
               </blockquote>
             ))}
@@ -122,5 +125,14 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+function Notice({ title, copy }) {
+  return (
+    <div className="mt-8 rounded-[1.75rem] border border-ink/10 bg-porcelain p-6 text-sm text-stone">
+      <strong className="block text-base text-ink">{title}</strong>
+      <span className="mt-1 block">{copy}</span>
+    </div>
   );
 }

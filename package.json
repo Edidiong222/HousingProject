@@ -6,10 +6,12 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.6.1",
+    "@supabase/supabase-js": "^2.110.9",
+    "lucide-react": "latest",
     "next": "latest",
     "react": "latest",
-    "react-dom": "latest",
-    "lucide-react": "latest"
+    "react-dom": "latest"
   },
   "devDependencies": {
     "autoprefixer": "latest",

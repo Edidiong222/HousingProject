@@ -1,9 +1,7 @@
 1:"$Sreact.fragment"
-2:I[1304,[],"ClientPageRoot"]
-3:I[9215,["500","static/chunks/500-c99b8dfd3de17c86.js","772","static/chunks/772-87663e7f8f2b1dc6.js","520","static/chunks/app/login/page-bac3ac8654017192.js"],"default"]
-6:I[484,[],"OutletBoundary"]
-7:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"Component":"$3","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@4","$@5"]}}],null,["$","$L6",null,{"children":["$","$7",null,{"name":"Next.MetadataOutlet","children":"$@8"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"kLS1WuXCYyJB859ZZAQ_V"}
-4:{}
-5:"$0:rsc:props:children:0:props:serverProvidedParams:params"
-8:null
+2:I[8437,["437","static/chunks/437-0ce879aa1f584405.js","61","static/chunks/61-df0ec1f2bb349acf.js","129","static/chunks/129-7901a24babafca7d.js","520","static/chunks/app/login/page-36ca3adaacb67dd6.js"],"Image"]
+3:I[61,["437","static/chunks/437-0ce879aa1f584405.js","61","static/chunks/61-df0ec1f2bb349acf.js","129","static/chunks/129-7901a24babafca7d.js","520","static/chunks/app/login/page-36ca3adaacb67dd6.js"],"SignIn"]
+4:I[484,[],"OutletBoundary"]
+5:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","section",null,{"className":"container-shell py-10","children":["$","div",null,{"className":"grid overflow-hidden rounded-[2rem] bg-porcelain shadow-luxe lg:grid-cols-2","children":[["$","div",null,{"className":"relative min-h-[560px]","children":[["$","$L2",null,{"src":"https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85","alt":"Elegant living room","fill":true,"className":"object-cover","priority":true}],["$","div",null,{"className":"absolute inset-0 bg-gradient-to-t from-ink/75 to-transparent"}],["$","div",null,{"className":"absolute bottom-8 left-8 right-8 text-porcelain","children":[["$","p",null,{"className":"text-sm uppercase tracking-[0.18em] text-bronze","children":"Welcome back"}],["$","h1",null,{"className":"mt-3 text-4xl font-semibold tracking-tight","children":"Resume your housing match with context intact."}]]}]]}],["$","div",null,{"className":"grid place-items-center p-6 sm:p-10","children":["$","$L3",null,{"routing":"path","path":"/login","signUpUrl":"/signup","forceRedirectUrl":"/dashboard","appearance":{"elements":{"cardBox":"shadow-none","card":"bg-transparent shadow-none","formButtonPrimary":"bg-bronze hover:bg-bronzeDark","footerActionLink":"text-bronzeDark"}}}]}]]}]}],null,["$","$L4",null,{"children":["$","$5",null,{"name":"Next.MetadataOutlet","children":"$@6"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"egU8oBEA-ESQjpq_52XFn"}
+6:null

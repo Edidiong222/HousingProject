@@ -1,10 +1,10 @@
 {
   "/_not-found/page": "/_not-found",
   "/_global-error/page": "/_global-error",
+  "/login/page": "/login",
+  "/signup/page": "/signup",
   "/dashboard/page": "/dashboard",
   "/listings/[id]/page": "/listings/[id]",
   "/listings/page": "/listings",
-  "/login/page": "/login",
-  "/page": "/",
-  "/signup/page": "/signup"
+  "/page": "/"
 }

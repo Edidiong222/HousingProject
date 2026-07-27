@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SignOutButton, UserButton, useUser } from "@clerk/nextjs";
 import { Building2, ChevronDown, Heart, Menu, MessageCircle, UserRound, X } from "lucide-react";
 import { useState } from "react";
 
@@ -13,6 +14,7 @@ const navItems = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const { isSignedIn } = useUser();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
 
@@ -46,32 +48,36 @@ export default function Navbar() {
           <Link href="/signup" className="rounded-full px-4 py-2 text-sm font-semibold text-ink hover:bg-mist">
             List your home
           </Link>
-          <div className="relative">
-            <button
-              onClick={() => setOpen((value) => !value)}
-              className="focus-ring flex h-11 items-center gap-2 rounded-full border border-ink/10 bg-porcelain px-3 shadow-soft"
-            >
-              <UserRound size={18} />
-              <ChevronDown size={16} />
-            </button>
-            {open && (
-              <div className="absolute right-0 mt-3 w-64 rounded-3xl border border-ink/10 bg-porcelain p-3 shadow-luxe">
-                <Link href="/login" className="block rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-mist">
-                  Log in
-                </Link>
-                <Link href="/signup" className="block rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-mist">
-                  Create account
-                </Link>
-                <div className="my-2 border-t border-ink/10" />
-                <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-mist">
-                  <MessageCircle size={17} /> Messages
-                </Link>
-                <Link href="/listings" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-mist">
-                  <Heart size={17} /> Saved homes
-                </Link>
-              </div>
-            )}
-          </div>
+          {isSignedIn ? (
+            <UserButton afterSignOutUrl="/" />
+          ) : (
+            <div className="relative">
+              <button
+                onClick={() => setOpen((value) => !value)}
+                className="focus-ring flex h-11 items-center gap-2 rounded-full border border-ink/10 bg-porcelain px-3 shadow-soft"
+              >
+                <UserRound size={18} />
+                <ChevronDown size={16} />
+              </button>
+              {open && (
+                <div className="absolute right-0 mt-3 w-64 rounded-3xl border border-ink/10 bg-porcelain p-3 shadow-luxe">
+                  <Link href="/login" className="block rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-mist">
+                    Log in
+                  </Link>
+                  <Link href="/signup" className="block rounded-2xl px-4 py-3 text-sm font-semibold hover:bg-mist">
+                    Create account
+                  </Link>
+                  <div className="my-2 border-t border-ink/10" />
+                  <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-mist">
+                    <MessageCircle size={17} /> Messages
+                  </Link>
+                  <Link href="/listings" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm hover:bg-mist">
+                    <Heart size={17} /> Saved homes
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <button
@@ -101,6 +107,13 @@ export default function Navbar() {
             <Link href="/login" className="rounded-2xl bg-porcelain px-4 py-3 text-sm font-semibold">
               Log in
             </Link>
+            {isSignedIn && (
+              <SignOutButton>
+                <button className="rounded-2xl bg-porcelain px-4 py-3 text-left text-sm font-semibold">
+                  Log out
+                </button>
+              </SignOutButton>
+            )}
           </div>
         </div>
       )}
