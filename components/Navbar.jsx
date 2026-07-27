@@ -19,7 +19,7 @@ export default function Navbar() {
   const isActive = (href) => href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream/50 backdrop-blur">
       <div className="container-shell flex h-20 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-bronze">

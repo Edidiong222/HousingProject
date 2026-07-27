@@ -833,8 +833,8 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(251 246 238 / var(--tw-bg-opacity, 1));
 }
-.bg-cream\/95 {
-  background-color: rgb(251 246 238 / 0.95);
+.bg-cream\/50 {
+  background-color: rgb(251 246 238 / 0.5);
 }
 .bg-ink {
   --tw-bg-opacity: 1;
