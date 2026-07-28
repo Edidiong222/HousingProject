@@ -7,13 +7,26 @@ import CustomButton from "@/components/CustomButton";
 import DashboardSidebar from "@/components/DashboardSidebar";
 import InputField from "@/components/InputField";
 import PropertyCard from "@/components/PropertyCard";
+import StatusToast from "@/components/StatusToast";
+import SubmitButton from "@/components/SubmitButton";
 import { createProperty } from "@/app/actions";
-import { propertyTypes } from "@/lib/properties";
+import { propertyTypes } from "@/lib/constants";
 
 export default function DashboardClient({ role, user, ownedListings, landlordInquiries, tenantInquiries, initialTab, status }) {
   const roleKey = role === "LANDLORD" ? "landlord" : "tenant";
   const [active, setActive] = useState(initialTab || (roleKey === "tenant" ? "inquiries" : "add"));
   const [step, setStep] = useState(1);
+  const [propertyDraft, setPropertyDraft] = useState({
+    title: "",
+    location: "",
+    description: "",
+    price: "",
+    bedrooms: "1",
+    bathrooms: "1",
+    propertyType: "Apartment",
+    petFriendly: false,
+    images: ""
+  });
 
   const sidebarActive = useMemo(() => {
     if (roleKey === "tenant" && !["saved", "inquiries", "messages", "rental"].includes(active)) return "inquiries";
@@ -36,6 +49,12 @@ export default function DashboardClient({ role, user, ownedListings, landlordInq
 
       {status?.property === "created" && <Notice title="Property published" copy="Your new listing is now available in search." />}
       {status?.property === "error" && <Notice title="Property was not saved" copy="Check your Supabase table policies and required fields." />}
+      {status?.property === "missing" && <Notice title="Property is incomplete" copy="Fill in the required title, location, description, and rent fields before publishing." />}
+      {status?.databaseError && <Notice title="Database unavailable" copy={status.databaseError} />}
+      {status?.property === "created" && <StatusToast type="success" title="Property published" description="Your listing is now available in search." />}
+      {status?.property === "error" && <StatusToast type="error" title="Property was not saved" description="Check your Supabase URL, schema, and table policies." />}
+      {status?.property === "missing" && <StatusToast type="warning" title="Property is incomplete" description="Complete all required property fields before publishing." />}
+      {status?.databaseError && <StatusToast type="error" title="Database unavailable" description={status.databaseError} />}
 
       <div className="grid gap-7 lg:grid-cols-[280px_1fr]">
         <DashboardSidebar role={roleKey} active={sidebarActive} setActive={setActive} />
@@ -47,6 +66,8 @@ export default function DashboardClient({ role, user, ownedListings, landlordInq
               active={sidebarActive}
               step={step}
               setStep={setStep}
+              draft={propertyDraft}
+              setDraft={setPropertyDraft}
               ownedListings={ownedListings}
               inquiries={landlordInquiries}
             />
@@ -107,55 +128,86 @@ function TenantPanel({ active, inquiries }) {
   );
 }
 
-function LandlordPanel({ active, step, setStep, ownedListings, inquiries }) {
+function LandlordPanel({ active, step, setStep, draft, setDraft, ownedListings, inquiries }) {
+  const updateDraft = (field) => (event) => {
+    const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
+    setDraft((current) => ({ ...current, [field]: value }));
+  };
+
+  const goToStep = (event, nextStep) => {
+    const form = event.currentTarget.form;
+    if (nextStep > step && form && !form.reportValidity()) return;
+    setStep(nextStep);
+  };
+
   if (active === "add") {
     return (
       <Panel title="Add new property" eyebrow={`Step ${step} of 3`}>
         <div className="mb-6 grid grid-cols-3 gap-2">
           {[1, 2, 3].map((item) => (
-            <button key={item} onClick={() => setStep(item)} className={`h-2 rounded-full ${step >= item ? "bg-bronze" : "bg-mist"}`} aria-label={`Go to step ${item}`} />
+            <button key={item} type="button" onClick={() => setStep(item)} className={`h-2 rounded-full ${step >= item ? "bg-bronze" : "bg-mist"}`} aria-label={`Go to step ${item}`} />
           ))}
         </div>
-        <form action={createProperty} className="grid gap-5">
+        <form
+          action={createProperty}
+          className="grid gap-5"
+          onSubmit={(event) => {
+            if (step < 3) {
+              event.preventDefault();
+              setStep((current) => Math.min(current + 1, 3));
+            }
+          }}
+        >
+          <input type="hidden" name="title" value={draft.title} />
+          <input type="hidden" name="location" value={draft.location} />
+          <input type="hidden" name="description" value={draft.description} />
+          <input type="hidden" name="price" value={draft.price} />
+          <input type="hidden" name="bedrooms" value={draft.bedrooms} />
+          <input type="hidden" name="bathrooms" value={draft.bathrooms} />
+          <input type="hidden" name="propertyType" value={draft.propertyType} />
+          <input type="hidden" name="images" value={draft.images} />
+          {draft.petFriendly && <input type="hidden" name="petFriendly" value="on" />}
           {step === 1 && (
             <div className="grid gap-4 sm:grid-cols-2">
-              <InputField label="Property title" name="title" placeholder="Garden loft near transit" required />
-              <InputField label="Location" name="location" placeholder="Chicago, Illinois" required />
-              <InputField label="Description" name="description" as="textarea" rows="4" className="sm:col-span-2" placeholder="Describe the home, lease expectations, and landlord standards." required />
+              <InputField label="Property title" value={draft.title} onChange={updateDraft("title")} placeholder="Garden loft near transit" required />
+              <InputField label="Location" value={draft.location} onChange={updateDraft("location")} placeholder="Chicago, Illinois" required />
+              <InputField label="Description" value={draft.description} onChange={updateDraft("description")} as="textarea" rows="4" className="sm:col-span-2" placeholder="Describe the home, lease expectations, and landlord standards." required />
             </div>
           )}
           {step === 2 && (
             <div className="grid gap-4 sm:grid-cols-3">
-              <InputField label="Monthly rent" name="price" type="number" min="0" placeholder="3400" required />
-              <InputField label="Bedrooms" name="bedrooms" type="number" min="0" defaultValue="1" required />
-              <InputField label="Bathrooms" name="bathrooms" type="number" min="0" step="0.5" defaultValue="1" required />
+              <InputField label="Monthly rent" value={draft.price} onChange={updateDraft("price")} type="number" min="0" placeholder="3400" required />
+              <InputField label="Bedrooms" value={draft.bedrooms} onChange={updateDraft("bedrooms")} type="number" min="0" required />
+              <InputField label="Bathrooms" value={draft.bathrooms} onChange={updateDraft("bathrooms")} type="number" min="0" step="0.5" required />
               <label className="block">
                 <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-stone">Type</span>
-                <select name="propertyType" className="min-h-12 w-full rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm">
+                <select value={draft.propertyType} onChange={updateDraft("propertyType")} className="min-h-12 w-full rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm">
                   {propertyTypes.map((type) => <option key={type}>{type}</option>)}
                 </select>
               </label>
               <label className="flex min-h-12 items-center justify-between rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm font-semibold">
                 Pet friendly
-                <input name="petFriendly" type="checkbox" className="h-5 w-5 accent-bronze" />
+                <input checked={draft.petFriendly} onChange={updateDraft("petFriendly")} type="checkbox" className="h-5 w-5 accent-bronze" />
               </label>
             </div>
           )}
           {step === 3 && (
             <div className="grid gap-4">
-              <InputField label="Image URLs" name="images" as="textarea" rows="5" placeholder="One image URL per line. Use Unsplash or your hosted property photos." />
+              <InputField label="Image URLs" value={draft.images} onChange={updateDraft("images")} as="textarea" rows="5" placeholder="One image URL per line. Use Unsplash or your hosted property photos." />
               <div className="rounded-3xl bg-cream p-6">
                 <h3 className="font-semibold">Ready to publish</h3>
-                <p className="mt-2 text-sm text-stone">The listing will be inserted into Supabase and immediately appear on the home and listings pages.</p>
+                <p className="mt-2 text-sm text-stone">
+                  {draft.title || "Untitled property"} - {draft.location || "No location"} - ${Number(draft.price || 0).toLocaleString()} /mo
+                </p>
               </div>
             </div>
           )}
           <div className="flex flex-col gap-3 sm:flex-row">
             {step > 1 && <CustomButton variant="secondary" onClick={() => setStep(step - 1)}>Back</CustomButton>}
             {step < 3 ? (
-              <CustomButton onClick={() => setStep(step + 1)} className="gap-2">Continue <Plus size={17} /></CustomButton>
+              <CustomButton onClick={(event) => goToStep(event, step + 1)} className="gap-2">Continue <Plus size={17} /></CustomButton>
             ) : (
-              <CustomButton type="submit" className="gap-2">Publish listing <Send size={17} /></CustomButton>
+              <SubmitButton pendingText="Publishing..." className="gap-2">Publish listing <Send size={17} /></SubmitButton>
             )}
           </div>
         </form>

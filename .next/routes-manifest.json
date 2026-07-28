@@ -29,6 +29,22 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/listings/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/login/[[...rest]]",
+      "regex": "^/login(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/login(?:/(?<nxtPrest>.+?))?(?:/)?$"
+    },
+    {
+      "page": "/signup/[[...rest]]",
+      "regex": "^/signup(?:/(.+?))?(?:/)?$",
+      "routeKeys": {
+        "nxtPrest": "nxtPrest"
+      },
+      "namedRegex": "^/signup(?:/(?<nxtPrest>.+?))?(?:/)?$"
     }
   ],
   "staticRoutes": [
@@ -61,18 +77,6 @@
       "regex": "^/listings(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/listings(?:/)?$"
-    },
-    {
-      "page": "/login",
-      "regex": "^/login(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/login(?:/)?$"
-    },
-    {
-      "page": "/signup",
-      "regex": "^/signup(?:/)?$",
-      "routeKeys": {},
-      "namedRegex": "^/signup(?:/)?$"
     }
   ],
   "dataRoutes": [],

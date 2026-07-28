@@ -45,7 +45,14 @@ export default function SignupPage() {
           />
         </div>
         <div className="relative order-1 min-h-[560px] lg:order-2">
-          <Image src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=85" alt="Sophisticated residential exterior" fill className="object-cover" priority />
+          <Image
+            src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1400&q=85"
+            alt="Sophisticated residential exterior"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+            priority
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/75 to-transparent" />
           <div className="absolute bottom-8 left-8 right-8 text-porcelain">
             <p className="text-sm uppercase tracking-[0.18em] text-bronze">Start aligned</p>

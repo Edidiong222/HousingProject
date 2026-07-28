@@ -5,6 +5,8 @@ import { Bath, BedDouble, CalendarDays, CheckCircle2, MapPin, MessageSquare, Shi
 import CustomButton from "@/components/CustomButton";
 import InputField from "@/components/InputField";
 import PropertyCard from "@/components/PropertyCard";
+import StatusToast from "@/components/StatusToast";
+import SubmitButton from "@/components/SubmitButton";
 import { createInquiry } from "@/app/actions";
 import { getProperties, getPropertyById } from "@/lib/properties";
 
@@ -35,6 +37,9 @@ export default async function PropertyDetailsPage({ params, searchParams }) {
   return (
     <section className="container-shell py-8">
       <div className="mb-6">
+        {query?.inquiry === "sent" && <StatusToast type="success" title="Inquiry sent" description="You can track the status from your dashboard." />}
+        {query?.inquiry === "error" && <StatusToast type="error" title="Inquiry was not sent" description="Check your Supabase URL, schema, and table policies." />}
+        {query?.inquiry === "missing" && <StatusToast type="warning" title="Message required" description="Add a short message before sending an inquiry." />}
         <Link href="/listings" className="text-sm font-semibold text-bronzeDark">Back to listings</Link>
         <div className="mt-3 flex flex-col justify-between gap-3 lg:flex-row lg:items-end">
           <div>
@@ -126,7 +131,7 @@ export default async function PropertyDetailsPage({ params, searchParams }) {
             <InputField label="Move-in window" name="moveIn" type="text" placeholder="August 2026" />
             <InputField label="Household size" name="householdSize" type="number" min="1" placeholder="2" />
             <InputField label="Message" name="message" as="textarea" rows="4" placeholder="Share your timeline, income readiness, pets, and tour availability." required />
-            <CustomButton type="submit" className="w-full gap-2"><CalendarDays size={18} /> Request inquiry</CustomButton>
+            <SubmitButton pendingText="Sending inquiry..." className="w-full gap-2"><CalendarDays size={18} /> Request inquiry</SubmitButton>
           </form>
           <div className="mt-5 space-y-3 text-sm text-stone">
             <div className="flex justify-between"><span>Application readiness</span><strong className="text-ink">Strong</strong></div>

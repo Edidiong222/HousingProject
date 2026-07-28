@@ -1,5 +1,5 @@
 import { Search, SlidersHorizontal } from "lucide-react";
-import CustomButton from "./CustomButton";
+import SubmitButton from "@/components/SubmitButton";
 
 export default function FilterBar({ filters = {}, action = "/listings" }) {
   return (
@@ -42,9 +42,9 @@ export default function FilterBar({ filters = {}, action = "/listings" }) {
             <option>Studio</option>
           </select>
         </label>
-        <CustomButton type="submit" className="h-full min-h-14 gap-2 rounded-3xl px-7">
+        <SubmitButton pendingText="Searching..." className="h-full min-h-14 rounded-3xl px-7">
           <Search size={18} /> Search
-        </CustomButton>
+        </SubmitButton>
       </div>
       <div className="mt-3 flex items-center gap-2 px-2 text-xs text-stone">
         <SlidersHorizontal size={15} />

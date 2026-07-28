@@ -9,45 +9,38 @@ function cleanRole(role) {
   return role === "LANDLORD" ? "LANDLORD" : "TENANT";
 }
 
+function fallbackUserFromClerk(user) {
+  const metadataRole = user.publicMetadata?.role || user.unsafeMetadata?.role;
+  const email = user.primaryEmailAddress?.emailAddress || user.emailAddresses?.[0]?.emailAddress || "";
+
+  return {
+    id: user.id,
+    email,
+    role: cleanRole(String(metadataRole || "TENANT").toUpperCase()),
+    full_name: user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
+    avatar_url: user.imageUrl
+  };
+}
+
 export async function syncCurrentUser() {
   const user = await currentUser();
   if (!user) return null;
-  if (supabaseConfigError) {
-    return {
-      id: user.id,
-      email: user.primaryEmailAddress?.emailAddress || "",
-      role: cleanRole(String(user.publicMetadata?.role || user.unsafeMetadata?.role || "TENANT").toUpperCase()),
-      full_name: user.fullName,
-      avatar_url: user.imageUrl
-    };
+  const fallbackUser = fallbackUserFromClerk(user);
+  if (supabaseConfigError) return fallbackUser;
+
+  try {
+    const { data, error } = await supabase
+      .from("users")
+      .upsert(fallbackUser, { onConflict: "id" })
+      .select()
+      .single();
+
+    if (error) return fallbackUser;
+
+    return data;
+  } catch {
+    return fallbackUser;
   }
-
-  const metadataRole = user.publicMetadata?.role || user.unsafeMetadata?.role;
-  const role = cleanRole(String(metadataRole || "TENANT").toUpperCase());
-  const email = user.primaryEmailAddress?.emailAddress || user.emailAddresses?.[0]?.emailAddress || "";
-  const fullName = user.fullName || [user.firstName, user.lastName].filter(Boolean).join(" ") || email;
-
-  const { data, error } = await supabase
-    .from("users")
-    .upsert(
-      {
-        id: user.id,
-        email,
-        role,
-        full_name: fullName,
-        avatar_url: user.imageUrl
-      },
-      { onConflict: "id" }
-    )
-    .select()
-    .single();
-
-  if (error) {
-    console.error("User sync failed:", error.message);
-    return null;
-  }
-
-  return data;
 }
 
 export async function createInquiry(formData) {
@@ -69,12 +62,18 @@ export async function createInquiry(formData) {
     redirect(`/listings/${propertyId}?inquiry=missing`);
   }
 
-  const { error } = await supabase.from("inquiries").insert({
-    property_id: propertyId,
-    tenant_id: userId,
-    message: fullMessage,
-    status: "PENDING"
-  });
+  let error;
+  try {
+    const result = await supabase.from("inquiries").insert({
+      property_id: propertyId,
+      tenant_id: userId,
+      message: fullMessage,
+      status: "PENDING"
+    });
+    error = result.error;
+  } catch {
+    error = true;
+  }
 
   if (error) {
     redirect(`/listings/${propertyId}?inquiry=error`);
@@ -114,7 +113,13 @@ export async function createProperty(formData) {
     redirect("/dashboard?tab=add&property=missing");
   }
 
-  const { error } = await supabase.from("properties").insert(payload);
+  let error;
+  try {
+    const result = await supabase.from("properties").insert(payload);
+    error = result.error;
+  } catch {
+    error = true;
+  }
 
   if (error) {
     redirect("/dashboard?tab=add&property=error");

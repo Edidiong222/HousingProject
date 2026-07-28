@@ -2,6 +2,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import AppToaster from "@/components/AppToaster";
 
 export const metadata = {
   title: "Hearthlane | Premium Tenant Landlord Matching",
@@ -16,6 +17,7 @@ export default function RootLayout({ children }) {
           <Navbar />
           <main>{children}</main>
           <Footer />
+          <AppToaster />
         </body>
       </html>
     </ClerkProvider>

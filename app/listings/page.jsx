@@ -1,6 +1,7 @@
 import { PawPrint, SlidersHorizontal } from "lucide-react";
 import FilterBar from "@/components/FilterBar";
 import PropertyCard from "@/components/PropertyCard";
+import SubmitButton from "@/components/SubmitButton";
 import { getProperties, propertyTypes } from "@/lib/properties";
 
 export const dynamic = "force-dynamic";
@@ -58,7 +59,7 @@ export default async function ListingsPage({ searchParams }) {
                 <span className="inline-flex items-center gap-2"><PawPrint size={16} /> Pet friendly</span>
                 <input type="checkbox" name="pets" defaultChecked={filters.pets === "on"} className="h-5 w-5 accent-bronze" />
               </label>
-              <button className="focus-ring h-11 rounded-full bg-ink px-4 text-sm font-semibold text-porcelain">Apply filters</button>
+              <SubmitButton pendingText="Applying..." variant="dark" className="h-11">Apply filters</SubmitButton>
             </div>
           </form>
         </aside>

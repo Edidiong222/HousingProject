@@ -11,7 +11,8 @@
     "lucide-react": "latest",
     "next": "latest",
     "react": "latest",
-    "react-dom": "latest"
+    "react-dom": "latest",
+    "sonner": "^2.0.7"
   },
   "devDependencies": {
     "autoprefixer": "latest",

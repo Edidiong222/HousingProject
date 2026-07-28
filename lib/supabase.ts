@@ -14,5 +14,17 @@ export const supabase = createClient(supabaseConfigError ? "https://placeholder.
   auth: {
     persistSession: false,
     autoRefreshToken: false
+  },
+  global: {
+    fetch: async (input, init) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 2500);
+
+      try {
+        return await fetch(input, { ...init, signal: controller.signal });
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
   }
 });
