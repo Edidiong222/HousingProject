@@ -1,5 +1,5 @@
 "use server";
-
+import { uploadPropertyImages } from "@/lib/storage";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -89,12 +89,15 @@ export async function createProperty(formData) {
   if (!userId) redirect("/login");
 
   await syncCurrentUser();
-  if (supabaseConfigError) redirect("/dashboard?tab=add&property=error");
 
-  const images = String(formData.get("images") || "")
-    .split("\n")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  // Extract file list from FormData
+  const imageFiles = formData.getAll("imageFiles");
+
+  // Upload files to Supabase Storage
+  const uploadedUrls = await uploadPropertyImages(imageFiles, userId);
+
+  const defaultImage = "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80";
+  const finalImages = uploadedUrls.length > 0 ? uploadedUrls : [defaultImage];
 
   const payload = {
     landlord_id: userId,
@@ -102,26 +105,18 @@ export async function createProperty(formData) {
     description: String(formData.get("description") || "").trim(),
     price: Number(formData.get("price") || 0),
     location: String(formData.get("location") || "").trim(),
-    bedrooms: Number(formData.get("bedrooms") || 0),
+    bedrooms: Number(formData.get("bedrooms") || 1),
     bathrooms: Number(formData.get("bathrooms") || 1),
     property_type: String(formData.get("propertyType") || "Apartment"),
-    pet_friendly: formData.get("petFriendly") === "on",
-    images
+    pet_friendly: formData.get("petFriendly") === "on" || formData.get("petFriendly") === "true",
+    image: finalImages[0],
+    images: finalImages
   };
 
-  if (!payload.title || !payload.description || !payload.location || !payload.price) {
-    redirect("/dashboard?tab=add&property=missing");
-  }
-
-  let error;
-  try {
-    const result = await supabase.from("properties").insert(payload);
-    error = result.error;
-  } catch {
-    error = true;
-  }
+  const { error } = await supabase.from("properties").insert(payload);
 
   if (error) {
+    console.error("🔴 SUPABASE PROPERTIES INSERT ERROR:", error);
     redirect("/dashboard?tab=add&property=error");
   }
 

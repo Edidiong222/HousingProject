@@ -48,7 +48,7 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="absolute bottom-8 left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8">
+          <div className="absolute bottom-2 left-4 right-4 sm:left-6 sm:right-6 lg:left-8 lg:right-8">
             <FilterBar />
           </div>
         </div>

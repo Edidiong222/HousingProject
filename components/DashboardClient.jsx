@@ -11,6 +11,19 @@ import StatusToast from "@/components/StatusToast";
 import SubmitButton from "@/components/SubmitButton";
 import { createProperty } from "@/app/actions";
 import { propertyTypes } from "@/lib/constants";
+import { getValidImageUrl } from "@/lib/properties";
+
+/** True for Supabase Storage URLs — bypasses Next.js image optimisation to avoid 400s */
+function isSupabaseUrl(str) {
+  if (!str || typeof str !== "string") return false;
+  return str.includes(".supabase.co/storage/");
+}
+
+/** Returns a safe, encoded URL ready for <Image src> */
+function safeSrc(raw, fallback) {
+  const url = getValidImageUrl(raw, fallback);
+  return encodeURI(url);
+}
 
 export default function DashboardClient({ role, user, ownedListings, landlordInquiries, tenantInquiries, initialTab, status }) {
   const roleKey = role === "LANDLORD" ? "landlord" : "tenant";
@@ -78,6 +91,8 @@ export default function DashboardClient({ role, user, ownedListings, landlordInq
   );
 }
 
+
+
 function TenantPanel({ active, inquiries }) {
   if (active === "saved") {
     return (
@@ -134,80 +149,179 @@ function LandlordPanel({ active, step, setStep, draft, setDraft, ownedListings, 
     setDraft((current) => ({ ...current, [field]: value }));
   };
 
-  const goToStep = (event, nextStep) => {
-    const form = event.currentTarget.form;
-    if (nextStep > step && form && !form.reportValidity()) return;
-    setStep(nextStep);
-  };
-
   if (active === "add") {
     return (
       <Panel title="Add new property" eyebrow={`Step ${step} of 3`}>
         <div className="mb-6 grid grid-cols-3 gap-2">
           {[1, 2, 3].map((item) => (
-            <button key={item} type="button" onClick={() => setStep(item)} className={`h-2 rounded-full ${step >= item ? "bg-bronze" : "bg-mist"}`} aria-label={`Go to step ${item}`} />
+            <button
+              key={item}
+              type="button"
+              onClick={() => setStep(item)}
+              className={`h-2 rounded-full ${step >= item ? "bg-bronze" : "bg-mist"}`}
+              aria-label={`Go to step ${item}`}
+            />
           ))}
         </div>
-        <form
-          action={createProperty}
-          className="grid gap-5"
-          onSubmit={(event) => {
-            if (step < 3) {
-              event.preventDefault();
-              setStep((current) => Math.min(current + 1, 3));
-            }
-          }}
-        >
-          <input type="hidden" name="title" value={draft.title} />
-          <input type="hidden" name="location" value={draft.location} />
-          <input type="hidden" name="description" value={draft.description} />
-          <input type="hidden" name="price" value={draft.price} />
-          <input type="hidden" name="bedrooms" value={draft.bedrooms} />
-          <input type="hidden" name="bathrooms" value={draft.bathrooms} />
-          <input type="hidden" name="propertyType" value={draft.propertyType} />
-          <input type="hidden" name="images" value={draft.images} />
-          {draft.petFriendly && <input type="hidden" name="petFriendly" value="on" />}
-          {step === 1 && (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <InputField label="Property title" value={draft.title} onChange={updateDraft("title")} placeholder="Garden loft near transit" required />
-              <InputField label="Location" value={draft.location} onChange={updateDraft("location")} placeholder="Chicago, Illinois" required />
-              <InputField label="Description" value={draft.description} onChange={updateDraft("description")} as="textarea" rows="4" className="sm:col-span-2" placeholder="Describe the home, lease expectations, and landlord standards." required />
-            </div>
-          )}
-          {step === 2 && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <InputField label="Monthly rent" value={draft.price} onChange={updateDraft("price")} type="number" min="0" placeholder="3400" required />
-              <InputField label="Bedrooms" value={draft.bedrooms} onChange={updateDraft("bedrooms")} type="number" min="0" required />
-              <InputField label="Bathrooms" value={draft.bathrooms} onChange={updateDraft("bathrooms")} type="number" min="0" step="0.5" required />
-              <label className="block">
-                <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-stone">Type</span>
-                <select value={draft.propertyType} onChange={updateDraft("propertyType")} className="min-h-12 w-full rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm">
-                  {propertyTypes.map((type) => <option key={type}>{type}</option>)}
-                </select>
-              </label>
-              <label className="flex min-h-12 items-center justify-between rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm font-semibold">
-                Pet friendly
-                <input checked={draft.petFriendly} onChange={updateDraft("petFriendly")} type="checkbox" className="h-5 w-5 accent-bronze" />
-              </label>
-            </div>
-          )}
-          {step === 3 && (
-            <div className="grid gap-4">
-              <InputField label="Image URLs" value={draft.images} onChange={updateDraft("images")} as="textarea" rows="5" placeholder="One image URL per line. Use Unsplash or your hosted property photos." />
-              <div className="rounded-3xl bg-cream p-6">
-                <h3 className="font-semibold">Ready to publish</h3>
-                <p className="mt-2 text-sm text-stone">
-                  {draft.title || "Untitled property"} - {draft.location || "No location"} - ${Number(draft.price || 0).toLocaleString()} /mo
-                </p>
-              </div>
-            </div>
-          )}
+
+        <form action={createProperty} className="grid gap-5">
+          {/* STEP 1: Basic Info (Hidden visually if not step 1, but remains in the DOM) */}
+          <div className={step === 1 ? "grid gap-4 sm:grid-cols-2" : "hidden"}>
+            <InputField
+              label="Property title"
+              name="title"
+              value={draft.title}
+              onChange={updateDraft("title")}
+              placeholder="Garden loft near transit"
+              required
+            />
+            <InputField
+              label="Location"
+              name="location"
+              value={draft.location}
+              onChange={updateDraft("location")}
+              placeholder="Chicago, Illinois"
+              required
+            />
+            <InputField
+              label="Description"
+              name="description"
+              value={draft.description}
+              onChange={updateDraft("description")}
+              as="textarea"
+              rows="4"
+              className="sm:col-span-2"
+              placeholder="Describe the home, lease expectations, and landlord standards."
+              required
+            />
+          </div>
+
+          {/* STEP 2: Specs & Pricing */}
+          <div className={step === 2 ? "grid gap-4 sm:grid-cols-3" : "hidden"}>
+            <InputField
+              label="Monthly rent"
+              name="price"
+              value={draft.price}
+              onChange={updateDraft("price")}
+              type="number"
+              min="0"
+              placeholder="3400"
+              required
+            />
+            <InputField
+              label="Bedrooms"
+              name="bedrooms"
+              value={draft.bedrooms}
+              onChange={updateDraft("bedrooms")}
+              type="number"
+              min="0"
+              required
+            />
+            <InputField
+              label="Bathrooms"
+              name="bathrooms"
+              value={draft.bathrooms}
+              onChange={updateDraft("bathrooms")}
+              type="number"
+              min="0"
+              step="0.5"
+              required
+            />
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-stone">Type</span>
+              <select
+                name="propertyType"
+                value={draft.propertyType}
+                onChange={updateDraft("propertyType")}
+                className="min-h-12 w-full rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm"
+              >
+                {propertyTypes.map((type) => (
+                  <option key={type}>{type}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex min-h-12 items-center justify-between rounded-2xl border border-ink/10 bg-porcelain px-4 py-3 text-sm font-semibold">
+              Pet friendly
+              <input
+                name="petFriendly"
+                checked={draft.petFriendly}
+                onChange={updateDraft("petFriendly")}
+                type="checkbox"
+                className="h-5 w-5 accent-bronze"
+              />
+            </label>
+          </div>
+
+   {/* STEP 3: Photos & Review */}
+<div className={step === 3 ? "grid gap-4" : "hidden"}>
+  <label className="block">
+    <span className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-stone">
+      Upload Property Photos
+    </span>
+    <input
+      type="file"
+      name="imageFiles"
+      multiple
+      accept="image/*"
+      onChange={(e) => {
+        const files = Array.from(e.target.files || []);
+        setDraft((curr) => ({
+          ...curr,
+          files,
+          // Generate local preview URLs for UI feedback
+          previews: files.map((file) => URL.createObjectURL(file)),
+        }));
+      }}
+      className="w-full cursor-pointer rounded-2xl border border-dashed border-ink/20 bg-porcelain p-6 text-sm text-stone file:mr-4 file:rounded-full file:border-0 file:bg-bronze file:px-4 file:py-2 file:text-xs file:font-semibold file:text-porcelain hover:border-bronze"
+    />
+  </label>
+
+  {/* Image Preview Grid */}
+  {draft.previews && draft.previews.length > 0 && (
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+      {draft.previews.map((src, idx) => (
+        <div key={idx} className="relative h-24 overflow-hidden rounded-2xl border border-ink/10">
+          <img src={src} alt={`Preview ${idx + 1}`} className="h-full w-full object-cover" />
+        </div>
+      ))}
+    </div>
+  )}
+
+  <div className="rounded-3xl bg-cream p-6">
+    <h3 className="font-semibold">Ready to publish</h3>
+    <p className="mt-2 text-sm text-stone">
+      {draft.title || "Untitled property"} - {draft.location || "No location"} - ${Number(draft.price || 0).toLocaleString()} /mo
+    </p>
+    <p className="mt-1 text-xs text-stone/70">
+      {draft.files?.length ? `${draft.files.length} photo(s) selected for upload` : "No photos selected (default fallback image will be used)"}
+    </p>
+  </div>
+</div>
+          {/* Action Buttons */}
           <div className="flex flex-col gap-3 sm:flex-row">
-            {step > 1 && <CustomButton variant="secondary" onClick={() => setStep(step - 1)}>Back</CustomButton>}
+            {step > 1 && (
+              <CustomButton type="button" variant="secondary" onClick={() => setStep(step - 1)}>
+                Back
+              </CustomButton>
+            )}
             {step < 3 ? (
-              <CustomButton onClick={(event) => goToStep(event, step + 1)} className="gap-2">Continue <Plus size={17} /></CustomButton>
+              <CustomButton
+                type="button"
+                onClick={() => {
+                  if (!draft.title || !draft.location || !draft.description) {
+                    alert("Please fill in title, location, and description before proceeding.");
+                    return;
+                  }
+                  setStep((s) => s + 1);
+                }}
+                className="gap-2"
+              >
+                Continue <Plus size={17} />
+              </CustomButton>
             ) : (
-              <SubmitButton pendingText="Publishing..." className="gap-2">Publish listing <Send size={17} /></SubmitButton>
+              <SubmitButton pendingText="Publishing..." className="gap-2">
+                Publish listing <Send size={17} />
+              </SubmitButton>
             )}
           </div>
         </form>
@@ -222,16 +336,30 @@ function LandlordPanel({ active, step, setStep, draft, setDraft, ownedListings, 
           <EmptyState title="No tenant inquiries yet" copy="New property inquiries will appear here after tenants submit them." />
         ) : (
           <div className="grid gap-4">
-            {inquiries.map((item) => (
-              <div key={item.id} className="flex flex-col gap-4 rounded-3xl bg-cream p-5 sm:flex-row sm:items-center">
-                <Image src={item.users?.avatar_url || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=85"} alt={item.users?.full_name || "Tenant"} width={56} height={56} className="h-14 w-14 rounded-full object-cover" />
-                <div className="flex-1">
-                  <h3 className="font-semibold">{item.users?.full_name || item.users?.email || "Tenant"}</h3>
-                  <p className="text-sm text-stone">{item.properties?.title} - {item.message}</p>
+            {inquiries.map((item) => {
+              const avatarSrc = safeSrc(
+                item.users?.avatar_url,
+                "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=85"
+              );
+              console.log("SUPABASE IMAGE URL:", avatarSrc);
+              return (
+                <div key={item.id} className="flex flex-col gap-4 rounded-3xl bg-cream p-5 sm:flex-row sm:items-center">
+                  <Image
+                    src={avatarSrc}
+                    alt={item.users?.full_name || "Tenant"}
+                    width={56}
+                    height={56}
+                    className="h-14 w-14 rounded-full object-cover"
+                    unoptimized={isSupabaseUrl(avatarSrc)}
+                  />
+                  <div className="flex-1">
+                    <h3 className="font-semibold">{item.users?.full_name || item.users?.email || "Tenant"}</h3>
+                    <p className="text-sm text-stone">{item.properties?.title} - {item.message}</p>
+                  </div>
+                  <span className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-porcelain">{item.status}</span>
                 </div>
-                <span className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-porcelain">{item.status}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Panel>
@@ -240,26 +368,31 @@ function LandlordPanel({ active, step, setStep, draft, setDraft, ownedListings, 
 
   if (active === "listings") {
     return (
+      
       <Panel title="Active listings manager" eyebrow={`${ownedListings.length} properties`}>
-        {ownedListings.length === 0 ? (
-          <EmptyState title="No published properties" copy="Use Add property to publish your first listing." />
-        ) : (
-          <div className="grid gap-4">
-            {ownedListings.map((property) => (
-              <div key={property.id} className="flex flex-col gap-4 rounded-3xl bg-cream p-4 md:flex-row md:items-center">
-                <Image src={property.image} alt={property.title} width={120} height={90} className="h-24 w-full rounded-2xl object-cover md:w-32" />
-                <div className="flex-1">
-                  <h3 className="font-semibold">{property.title}</h3>
-                  <p className="text-sm text-stone">{property.location} - ${property.price.toLocaleString()} /mo</p>
-                </div>
-                <div className="flex gap-2">
-                  <button className="grid h-10 w-10 place-items-center rounded-full bg-porcelain text-stone hover:text-ink" aria-label="Edit listing"><Edit3 size={17} /></button>
-                  <button className="grid h-10 w-10 place-items-center rounded-full bg-porcelain text-stone hover:text-wine" aria-label="Delete listing"><Trash2 size={17} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+       {ownedListings.map((property) => {
+  const propertySrc = safeSrc(
+    property.image,
+    "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=80"
+  );
+  console.log("SUPABASE IMAGE URL:", propertySrc);
+  return (
+    <div key={property.id} className="flex  flex-col gap-4 m-5 rounded-3xl bg-cream p-4 md:flex-col md:items-center">
+      <Image
+        src={propertySrc}
+        alt={property.title || "Property image"}
+        width={120}
+        height={90}
+        className="h-100 w-full rounded-2xl object-cover"
+        unoptimized={isSupabaseUrl(propertySrc)}
+      />
+      <div className="flex-1">
+        <h3 className="font-semibold">{property.title}</h3>
+        <p className="text-sm text-stone">{property.location} - ${Number(property.price || 0).toLocaleString()} /mo</p>
+      </div>
+    </div>
+  );
+})}
       </Panel>
     );
   }

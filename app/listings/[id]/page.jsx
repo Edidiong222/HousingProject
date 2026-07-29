@@ -8,7 +8,7 @@ import PropertyCard from "@/components/PropertyCard";
 import StatusToast from "@/components/StatusToast";
 import SubmitButton from "@/components/SubmitButton";
 import { createInquiry } from "@/app/actions";
-import { getProperties, getPropertyById } from "@/lib/properties";
+import { getProperties, getPropertyById, getValidImageUrl, fallbackImage, fallbackAvatar } from "@/lib/properties";
 
 export const dynamic = "force-dynamic";
 
@@ -54,11 +54,14 @@ export default async function PropertyDetailsPage({ params, searchParams }) {
       </div>
 
       <div className="grid gap-3 overflow-hidden rounded-[2rem] lg:grid-cols-4 lg:grid-rows-2">
-        {property.gallery.slice(0, 4).map((image, index) => (
-          <div key={image} className={`relative min-h-64 overflow-hidden ${index === 0 ? "lg:col-span-2 lg:row-span-2" : ""}`}>
-            <Image src={image} alt={`${property.title} view ${index + 1}`} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" priority={index === 0} />
-          </div>
-        ))}
+        {property.gallery.slice(0, 4).map((image, index) => {
+          const galleryUrl = getValidImageUrl(image, fallbackImage);
+          return (
+            <div key={`gallery-${index}`} className={`relative min-h-64 overflow-hidden ${index === 0 ? "lg:col-span-2 lg:row-span-2" : ""}`}>
+              <Image src={galleryUrl} alt={`${property.title} view ${index + 1}`} fill className="object-cover" sizes="(min-width: 1024px) 50vw, 100vw" priority={index === 0} />
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
@@ -96,7 +99,7 @@ export default async function PropertyDetailsPage({ params, searchParams }) {
           <div className="border-b border-ink/10 py-8">
             <h2 className="text-2xl font-semibold">Landlord profile</h2>
             <div className="mt-5 flex flex-col gap-5 rounded-[1.75rem] bg-porcelain p-6 shadow-soft sm:flex-row sm:items-center">
-              <Image src={property.landlordImage} alt={property.landlord} width={96} height={96} className="h-24 w-24 rounded-full object-cover" />
+              <Image src={getValidImageUrl(property.landlordImage, fallbackAvatar)} alt={property.landlord} width={96} height={96} className="h-24 w-24 rounded-full object-cover" />
               <div className="flex-1">
                 <h3 className="text-xl font-semibold">{property.landlord}</h3>
                 <p className="text-stone">{property.landlordRole}</p>

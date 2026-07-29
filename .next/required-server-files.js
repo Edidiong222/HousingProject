@@ -67,6 +67,18 @@ self.__SERVER_FILES_MANIFEST={
         {
           "protocol": "https",
           "hostname": "images.unsplash.com"
+        },
+        {
+          "protocol": "https",
+          "hostname": "plus.unsplash.com"
+        },
+        {
+          "protocol": "https",
+          "hostname": "**"
+        },
+        {
+          "protocol": "https",
+          "hostname": "*.supabase.co"
         }
       ],
       "qualities": [
