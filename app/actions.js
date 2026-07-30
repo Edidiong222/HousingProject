@@ -125,3 +125,80 @@ export async function createProperty(formData) {
   revalidatePath("/dashboard");
   redirect("/dashboard?tab=listings&property=created");
 }
+
+export async function deleteProperty(propertyId) {
+  const { userId } = await auth();
+  if (!userId) return { error: "Not authenticated." };
+  if (supabaseConfigError) return { error: supabaseConfigError };
+
+  // 1. Fetch the property to verify ownership and collect image paths
+  let property;
+  try {
+    const { data, error } = await supabase
+      .from("properties")
+      .select("id, landlord_id, image, images")
+      .eq("id", propertyId)
+      .maybeSingle();
+
+    if (error) return { error: error.message };
+    if (!data) return { error: "Property not found." };
+    if (data.landlord_id !== userId) return { error: "You do not own this property." };
+
+    property = data;
+  } catch {
+    return { error: "Database is unreachable." };
+  }
+
+  // 2. Extract Supabase Storage paths from image URLs
+  //    Public URL format: .../storage/v1/object/public/property-images/<path>
+  const allUrls = [
+    ...(Array.isArray(property.images) ? property.images : []),
+    property.image
+  ].filter(Boolean);
+
+  const storagePaths = allUrls
+    .map((url) => {
+      try {
+        const decoded = decodeURI(url);
+        const marker = "/property-images/";
+        const idx = decoded.indexOf(marker);
+        if (idx === -1) return null;
+        return decoded.slice(idx + marker.length);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+
+  // 3. Remove files from Supabase Storage (non-fatal if some fail)
+  if (storagePaths.length > 0) {
+    const { error: storageError } = await supabase.storage
+      .from("property-images")
+      .remove(storagePaths);
+    if (storageError) {
+      console.warn("⚠️ Storage cleanup partial failure:", storageError.message);
+    } else {
+      console.log("🗑️ Deleted storage paths:", storagePaths);
+    }
+  }
+
+  // 4. Delete the database row
+  try {
+    const { error: dbError } = await supabase
+      .from("properties")
+      .delete()
+      .eq("id", propertyId)
+      .eq("landlord_id", userId); // double-check ownership at DB level
+
+    if (dbError) return { error: dbError.message };
+  } catch {
+    return { error: "Failed to delete property record." };
+  }
+
+  // 5. Revalidate affected pages
+  revalidatePath("/");
+  revalidatePath("/listings");
+  revalidatePath("/dashboard");
+
+  return { success: true };
+}
